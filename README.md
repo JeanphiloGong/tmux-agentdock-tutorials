@@ -1,25 +1,41 @@
 # tmux-agentdock implementation specification
 
-This repository maps how to build [tmux-agentdock](https://github.com/JeanphiloGong/tmux-agentdock), a tmux plugin for Codex and Pi. It contains plans, not installed software or finished tutorials. The plugin source lives in a separate repository.
+Build a tmux plugin that forks a Codex or Pi conversation, records when work settles, and takes you back to the right pane. The central problem is identity: two agents can share a directory, a pane can change conversations, and a restart can reuse a pane number.
 
-Start with [how the plugin fits into tmux](integration/host/v0/.plan.md). The [roadmap](.plan.md) lists every version, its prerequisites, and the source revisions behind the plan.
+This repository contains the complete English **tutorial draft**, not an installable distribution. The separate [plugin repository](https://github.com/JeanphiloGong/tmux-agentdock) had no source revision when this series was written. The [roadmap](.plan.md) pins the original Codex scripts and Pi 1.10.0. Product choices in the worked example remain proposals. Do not copy the lab's fake programs or sample hook settings into a live setup.
 
-## Find a workflow
+## Read in order
 
-| Question | Plans |
-| --- | --- |
-| How does the plugin load without the author's dotfiles? | [Integration](integration/.plan.md) and [plugin host](integration/host/.plan.md) |
-| Which conversation belongs to this pane? | [Codex notification hook](integration/codex/.plan.md) and [Pi extension](integration/pi/.plan.md) |
-| How do I branch the current conversation to the right or below? | [Workflows](workflows/.plan.md) and [fork](workflows/fork/.plan.md) |
-| What finished while I was in another window? | [Notifications and history](workflows/activity/.plan.md) |
-| How do I return to a recent conversation? | [Jump and menu](workflows/navigation/.plan.md) |
-| What can survive a tmux restart? | [Optional recovery](workflows/restore/.plan.md) |
+Start with [the keypress scenario](integration/host/v0/design-and-contracts.md). For hands-on work, use one disposable lab for the whole series. The checks depend on the files and running fixture panes created earlier. Follow each row from left to right before moving on. V0, V1 and V2 are chapter milestones, not release numbers.
 
-## How plans become tutorials
+| Step | Design question | Implementation | Reference |
+| --- | --- | --- | --- |
+| 1 | [Which pane owns a keypress?](integration/host/v0/design-and-contracts.md) | [Create the lab and load the host](integration/host/v1/implementation-spec.md) | [Host](integration/host/v1/api.md) |
+| 2 | [Which Codex thread finished?](integration/codex/v0/design-and-contracts.md) | [Route the notification and build fixtures](integration/codex/v1/implementation-spec.md) | [Codex](integration/codex/v1/api.md) |
+| 3 | [What changes when Pi switches sessions?](integration/pi/v0/design-and-contracts.md) | [Connect the extension](integration/pi/v1/implementation-spec.md) | [Pi](integration/pi/v1/api.md) |
+| 4 | [Fork or resume?](workflows/fork/v0/design-and-contracts.md) | [Split right or down](workflows/fork/v1/implementation-spec.md) | [Fork](workflows/fork/v1/api.md) |
+| 5 | [What belongs in history?](workflows/activity/v0/design-and-contracts.md) | [Record completions](workflows/activity/v1/implementation-spec.md) | [Activity](workflows/activity/v1/api.md) |
+| 6 | [Is the destination still live?](workflows/navigation/v0/design-and-contracts.md) | [Jump and open a menu](workflows/navigation/v1/implementation-spec.md) | [Navigation](workflows/navigation/v1/api.md) |
+| 7 | Can the plugin load without personal dotfiles? | [Exercise the loader and TPM](integration/host/v2/implementation-spec.md) | [Host settings](integration/host/v1/api.md) |
+| 8 (optional) | [What survives a restart?](workflows/restore/v0/design-and-contracts.md) | [Capture eligible sessions](workflows/restore/v1/implementation-spec.md) | [Capture](workflows/restore/v1/api.md) |
+| 9 (optional) | How do we avoid duplicate launches? | [Resume on a second server](workflows/restore/v2/implementation-spec.md) | [Resume](workflows/restore/v2/api.md) |
 
-1. **Spec:** `project-impl-spec` defines the roadmap and [contract owners](contracts/README.md). Numbers order the topics; stable IDs identify dependencies.
-2. **Plan:** `project-impl-plan` details one existing version against the pinned sources. Resolve open decisions before treating them as requirements.
-3. **Build:** `project-impl-build` writes only the documents listed under `files` for an approved plan. V0 describes the design; V1 and later describe implementation. These are local milestones, not plugin release tags.
-4. **Review:** `project-impl-review` checks the documents against the source and the approved plan. Record the reviewed baseline before advancing the pointer in the roadmap.
+The lab uses Linux `/proc`, tmux, Bash, Python with SQLite, Node's TypeScript support and a local TPM checkout. It does not require API keys. The code blocks labeled **Checkpoint** are complete files. Shell commands run in the lab unless marked as installation examples. The optional recovery profile disables upstream program replay and is unsuitable for a shared server without review.
 
-The hidden `.plan.md` files are part of the repository. A planned filename is not a link to a missing lesson.
+## Clean up the lab
+
+Run these commands only inside the disposable Bash shell from step 1. The guards keep cleanup restricted to its two explicit sockets. Never issue a bare `tmux kill-server` in your normal shell. Keep the lab directory for inspection or remove that specific temporary directory later. Exit the temporary shell to restore your original environment.
+
+```bash
+if test -n "${LAB:-}" && test "$HOME" = "$LAB/home" && test -f "$LAB/tmux-agentdock/agentdock.tmux"; then
+    for socket in "$LAB/sock" "$LAB/restart"; do
+        if test -S "$socket"; then tmux -S "$socket" kill-server; fi
+    done
+fi
+```
+
+## Maintain the specification
+
+Write all documentation in English, including plans, tutorials, API references, captions, and comments in code examples. Preserve exact commands, identifiers, and quoted program output.
+
+Use the [roadmap](.plan.md) and [contract owners](contracts/README.md) to find the authoritative chapter. `project-impl-spec` owns the tree, `project-impl-plan` details a selected `.plan.md`, `project-impl-build` writes its declared files, and `project-impl-review` checks them against the source. Review the proposed defaults and verify the actual target platforms before freezing a version.
