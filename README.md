@@ -2,7 +2,7 @@
 
 Build a tmux plugin that forks a Codex or Pi conversation, records when work settles, and takes you back to the right pane. The central problem is identity: two agents can share a directory, a pane can change conversations, and a restart can reuse a pane number.
 
-This repository contains the complete English **tutorial draft**, not an installable distribution. The separate [plugin repository](https://github.com/JeanphiloGong/tmux-agentdock) had no source revision when this series was written. The [roadmap](.plan.md) pins the original Codex scripts and Pi 1.10.0. Product choices in the worked example remain proposals. Do not copy the lab's fake programs or sample hook settings into a live setup.
+This repository contains the complete English **tutorial draft** and implementation specification, not an installable distribution. The separate [plugin repository](https://github.com/JeanphiloGong/tmux-agentdock) now contains the first production slice (`864509f`): host loading, Codex/Pi ownership, fork, notifications, history, and navigation. The tutorials remain the source of the reviewed design path; their checkpoints use disposable fixtures and are intentionally more explicit than the compact production entrypoint. Product choices in the worked examples still require review before they become a compatibility promise. Do not copy the lab's fake programs or sample hook settings into a live setup.
 
 ## Read in order
 
